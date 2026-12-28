@@ -12,7 +12,7 @@ import {addRoom,moveCorner,pushWall,sizeRoom,wallOn,bounds,deleteRoom,moveRoom} 
 import View3D from './View3D'
 import {project} from './geometry'
 import {catalog,cats,type Cat} from './catalog'
-import {collides,snapToWall} from './furniture'
+import {collides,snapToWall,hangInside} from './furniture'
 import {uid,type Pt,type RoomMeta,type Project} from './model'
 const T={ar:{draw:'رسم',select:'تحديد',undo:'تراجع',redo:'إعادة',done:'إنهاء الجدار',len:'الطول',th:'السُمك',h:'الارتفاع',del:'حذف الجدار',room:'غرفة',name:'اسم الغرفة',hint:'اضغط لتحديد بداية الجدار ثم نهايته، أو اسحب',lang:'English',m:'م²',cm:'سم',w:'العرض',sill:'ارتفاع الجلسة',door:'إضافة باب',win:'إضافة شباك',delOp:'حذف',furn:'أثاث',d:'العمق',rot:'الدوران',dup:'تكرار',overlap:'تنبيه: القطعة متداخلة مع جدار أو أثاث آخر',walk:'تجول',exit:'خروج من التجول',paint:'لون الحائط',floor:'الأرضية',tone:'لون الإضاءة',light:'الإضاءة',move:'تحريك',size:'تغيير الحجم',place:'اضغط على المكان الجديد',cancel:'إلغاء',joined:'الغرفة متصلة بحيطان تانية ومينفعش تتحرك لوحدها',share:'مشاركة',saved:'المشاركة المباشرة مش متاحة هنا، فاتحفظت الصورة على جهازك',noshare:'معرفتش أشارك الصورة',nofit:'لا توجد مساحة كافية على هذا الجدار',orbit:'اسحب للتدوير، واقرص للتكبير',color:'اللون',hang:'ارتفاع عن الأرض',nowall:'ارسم حيطة الأول عشان تعلّق اللوحة'},
  en:{draw:'Draw',select:'Select',undo:'Undo',redo:'Redo',done:'Finish wall',len:'Length',th:'Thickness',h:'Height',del:'Delete wall',room:'Room',name:'Room name',hint:'Tap a start point then an end point, or drag',lang:'عربي',m:'m²',cm:'cm',w:'Width',sill:'Sill height',door:'Add door',win:'Add window',delOp:'Delete',furn:'Furniture',d:'Depth',rot:'Rotation',dup:'Duplicate',overlap:'Warning: overlaps a wall or other furniture',walk:'Walk',exit:'Exit walk',paint:'Wall colour',floor:'Floor',tone:'Light tone',light:'Brightness',move:'Move',size:'Resize',place:'Tap the new place',cancel:'Cancel',joined:'This room is joined to other walls, so it cannot move alone',share:'Share',saved:'Direct sharing is not available here, so the image was downloaded',noshare:'Could not share the image',nofit:'Not enough room on this wall',orbit:'Drag to rotate, pinch to zoom',color:'Colour',hang:'Height above floor',nowall:'Draw a wall first to hang the painting'}}
@@ -54,7 +54,7 @@ export function App(){
   if(rooms.length&&!rooms.some(r=>inside(q,r.points)))q=labelPoint(rooms[0].points)
   const base={id,model,w,d,h,rotation:0,color:it.color,...q}
   if(it.art){if(!p.walls.length){setNote(t.nowall);return}
-   putF({...snapToWall(base,p.walls,1e9),z:120})}
+   putF({...hangInside(base,p.walls,rooms.map(r=>r.points)),z:120})}
   else putF(snapToWall(base,p.walls))
   setLib(null);setMode('select');setStart(null);setSel({f:id})}
  const grid=[],step=100,x0=Math.floor(-view.x*px/step)*step,y0=Math.floor(-view.y*px/step)*step
@@ -130,12 +130,15 @@ export function App(){
        return <Line key={o.id+o.offset} name={'op:'+o.id} points={[...at2(Math.max(0,o.offset-o.width/2)),...at2(Math.min(L,o.offset+o.width/2))]} stroke={sel.op===o.id?'#d9480f':o.kind==='door'?'#b7791f':'#2b8fd6'} strokeWidth={w.thickness+2} hitStrokeWidth={Math.max(w.thickness,32*px)}
         draggable={mode==='select'} onClick={pick} onTap={pick} onDragStart={pick}
         onDragEnd={e=>{const q=e.target.getStage()!.getRelativePointerPosition()!;e.target.position({x:0,y:0});editOpening(o.id,{offset:dist(w.a,project(q,w.a,w.b))})}}/>})}
-     {p.furniture.map(f=>{const pick=()=>mode==='select'&&setSel({f:f.id}),red=bad.has(f.id)
-       return <Group key={f.id+f.x+','+f.y} name={'f:'+f.id} x={f.x} y={f.y} rotation={f.rotation} draggable={mode==='select'} onClick={pick} onTap={pick} onDragStart={pick}
-        onDragEnd={e=>putF(snapToWall({...f,x:Math.round(e.target.x()),y:Math.round(e.target.y())},p.walls,catalog[f.model].art?1e9:25))}>
-        <Rect x={-f.w/2} y={-f.d/2} width={f.w} height={f.d} fill={f.color??catalog[f.model].color} opacity={.85} stroke={red?'#e00':sel.f===f.id?'#d9480f':'#17324d'} strokeWidth={(red||sel.f===f.id?3:1)*px}/>
-        <Line points={[-f.w/2,-f.d/2+6,f.w/2,-f.d/2+6]} stroke="#17324d" strokeWidth={5} listening={false}/>
-        <Text x={-f.w/2} y={-7*px} width={f.w} align="center" text={catalog[f.model][lang]} fontSize={12*px} fill="#000" listening={false}/></Group>})}
+     {p.furniture.map(f=>{const pick=()=>mode==='select'&&setSel({f:f.id}),red=bad.has(f.id),art=!!catalog[f.model].art
+       const drop=(x:number,y:number)=>putF(art?hangInside({...f,x:Math.round(x),y:Math.round(y)},p.walls,rooms.map(r=>r.points)):snapToWall({...f,x:Math.round(x),y:Math.round(y)},p.walls))
+       return <Group key={f.id+f.x+','+f.y} name={'f:'+f.id} x={f.x} y={f.y} draggable={mode==='select'} onClick={pick} onTap={pick} onDragStart={pick}
+        onDragEnd={e=>drop(e.target.x(),e.target.y())}>
+        <Group rotation={f.rotation}>
+         <Rect x={-f.w/2} y={-f.d/2} width={f.w} height={f.d} fill={f.color??catalog[f.model].color} opacity={.85} stroke={red?'#e00':sel.f===f.id?'#d9480f':'#17324d'} strokeWidth={(red||sel.f===f.id?3:1)*px}/>
+         <Line points={[-f.w/2,-f.d/2+6,f.w/2,-f.d/2+6]} stroke="#17324d" strokeWidth={5} listening={false}/>
+        </Group>
+        <Text x={art?-45*px:-f.w/2} y={-7*px} width={art?90*px:f.w} align="center" text={catalog[f.model][lang]} fontSize={12*px} fill="#000" listening={false}/></Group>})}
      {p.walls.map(w=>label('l'+w.id,((m,L)=>({x:m.x+(w.a.y-w.b.y)/L*24*px,y:m.y+(w.b.x-w.a.x)/L*18*px}))(mid(w.a,w.b),dist(w.a,w.b)),`${Math.round(dist(w.a,w.b))}`,'#a23b0a'))}
      {rooms.map((r,i)=>label('n'+i,labelPoint(r.points),`${roomName(i)}\n${lang==='ar'?'\u200F':''}${r.area.toFixed(2)} ${t.m}`))}
      {mode==='select'&&wall&&<>{push('m',wall.id,mid(wall.a,wall.b))}{[wall.a,wall.b].map((c,i)=>handle('e'+i,c,false,n=>commit(moveCorner(p,c,n))))}</>}
