@@ -1,7 +1,7 @@
 // Kenney Furniture Kit 2.0 (CC0), embedded so the app works offline.
 import {useEffect,useState} from 'react'
 import {useThree} from '@react-three/fiber'
-import {Box3,Group,Mesh,Vector3} from 'three'
+import {Box3,Group,Mesh,Vector3,type Material} from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import sofa from './models/sofa.glb?inline'
 import armchair from './models/armchair.glb?inline'
@@ -69,7 +69,13 @@ function load(kind:string){
   scene.position.set(-c.x,-box.min.y,-c.z);scene.traverse(o=>{if(o instanceof Mesh)o.castShadow=o.receiveShadow=true})
   const unit=new Group(),root=new Group();unit.add(scene);unit.scale.set(1/s.x,1/s.y,1/s.z);root.add(unit);return root})
  cache.set(kind,p);return p}
-export function Model({kind,w,d,h}:{kind:string;w:number;d:number;h:number}){
+/** A per-piece colour: the model's own material colour is multiplied, so the texture stays. */
+function tint(m:Material,color:string){
+ const c=(m as Material&{color?:{set:(v:string)=>void}}).clone() as Material&{color?:{set:(v:string)=>void}}
+ c.color?.set(color);return c}
+export function Model({kind,w,d,h,color}:{kind:string;w:number;d:number;h:number;color?:string}){
  const[obj,set]=useState<Group|null>(null),invalidate=useThree(s=>s.invalidate)
- useEffect(()=>{let live=true;load(kind).then(g=>{if(live){set(g.clone());invalidate()}}).catch(e=>console.error(e));return()=>{live=false}},[kind,invalidate])
+ useEffect(()=>{let live=true;load(kind).then(g=>{if(live){const c=g.clone()
+  if(color)c.traverse(o=>{if(o instanceof Mesh)o.material=Array.isArray(o.material)?o.material.map(m=>tint(m,color)):tint(o.material,color)})
+  set(c);invalidate()}}).catch(e=>console.error(e));return()=>{live=false}},[kind,color,invalidate])
  return obj&&<primitive object={obj} scale={[w/100,h/100,d/100]}/>}

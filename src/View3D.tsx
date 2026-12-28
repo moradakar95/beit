@@ -2,6 +2,7 @@ import {useEffect,useMemo,useRef,type MutableRefObject} from 'react'
 import {Canvas,useThree} from '@react-three/fiber'
 import {OrbitControls} from '@react-three/drei'
 import {Model} from './Model'
+import {catalog} from './catalog'
 import {Object3D,DoubleSide,Shape,Vector2} from 'three'
 import type {Project,Pt,RoomMeta} from './model'
 import {dist} from './geometry'
@@ -27,7 +28,7 @@ export default function View3D({shot,p,styles,walk,onRoom}:{p:Project;styles:(Ro
  return <div className="view" onPointerDown={e=>{look.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId)}}
    onPointerMove={e=>{const l=look.current;if(!start||!l||!e.isPrimary&&!stick.current)return;const i=input.current;i.yaw+=(e.clientX-l.x)*.006;i.pitch=Math.max(-1,Math.min(1,i.pitch+(e.clientY-l.y)*.004));look.current={x:e.clientX,y:e.clientY}}}
    onPointerUp={()=>look.current=null}>
-  <Canvas shadows dpr={[1,1.5]} frameloop={start?'always':'demand'} camera={start?{fov:70,near:.05}:{position:[cx,r*2.8,cz+r*1.8],fov:45}}>
+  <Canvas shadows dpr={[1,1.5]} frameloop={start?'always':'demand'} camera={start?{fov:70,near:.05}:{position:[cx+r*.12,r*2.4,cz+r*1.75],fov:45}}>
   <Snap shot={shot}/>
   <color attach="background" args={['#dbe8f3']}/>
   <hemisphereLight args={['#ffffff','#8a7f72',1.3]}/><primitive object={sun} position={[cx,0,cz]}/>
@@ -42,9 +43,15 @@ export default function View3D({shot,p,styles,walk,onRoom}:{p:Project;styles:(Ro
     <boxGeometry args={[(s.to-s.from)/100,(s.y1-s.y0)/100,(s.glass?3:w.thickness)/100]}/>
     <meshStandardMaterial color={s.glass?'#4aa3df':'#f3efe8'} transparent={s.glass} opacity={s.glass?.4:1}/></mesh>)}
   </group>)}
-  {p.furniture.map(f=><group key={f.id} position={[f.x/100,0,f.y/100]} rotation-y={-f.rotation*Math.PI/180}>
-   <Model kind={f.model} w={f.w} d={f.d} h={f.h}/>
-  </group>)}
+  {p.furniture.map(f=>{const it=catalog[f.model]
+   if(it?.art){const z=(f.z??120)/100,W=f.w/100,H=f.h/100
+    return <group key={f.id} position={[f.x/100,0,f.y/100]} rotation-y={-f.rotation*Math.PI/180}>
+     <mesh position-y={z+H/2} castShadow receiveShadow><boxGeometry args={[W+.06,H+.06,.03]}/><meshStandardMaterial color={it.frame??'#8a6a45'}/></mesh>
+     <mesh position-y={z+H/2}><boxGeometry args={[W,H,.045]}/><meshStandardMaterial color={f.color??it.color} roughness={.65}/></mesh>
+    </group>}
+   return <group key={f.id} position={[f.x/100,0,f.y/100]} rotation-y={-f.rotation*Math.PI/180}>
+   <Model kind={f.model} w={f.w} d={f.d} h={f.h} color={f.color}/>
+  </group>})}
   {start?<Walker p={p} start={start} input={input} onPos={q=>{const i=rooms.findIndex(r=>inside(q,r.points));if(i>=0)onRoom(i)}}/>:<OrbitControls target={[cx,0,cz]} maxPolarAngle={Math.PI/2.05}/>}
  </Canvas>
   {start&&<div className="stick" aria-label="joystick" onPointerDown={e=>{e.stopPropagation();e.currentTarget.setPointerCapture(e.pointerId);const b=e.currentTarget.getBoundingClientRect();stick.current={x:b.x+b.width/2,y:b.y+b.height/2}}}

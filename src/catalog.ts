@@ -1,7 +1,8 @@
-export const cats={living:['المعيشة','Living'],bedroom:['النوم','Bedroom'],kitchen:['المطبخ','Kitchen'],bath:['الحمام','Bathroom'],office:['المكتب','Office']}
+export const cats={living:['المعيشة','Living'],bedroom:['النوم','Bedroom'],kitchen:['المطبخ','Kitchen'],bath:['الحمام','Bathroom'],office:['المكتب','Office'],decor:['الديكور','Decor']}
 export type Cat=keyof typeof cats
-export type Item={cat:Cat;ar:string;en:string;size:[number,number,number];color:string}
-const m=(cat:Cat,ar:string,en:string,size:[number,number,number],color:string):Item=>({cat,ar,en,size,color})
+/** art: hangs on a wall at a height instead of standing on the floor. */
+export type Item={cat:Cat;ar:string;en:string;size:[number,number,number];color:string;art?:boolean;frame?:string}
+const m=(cat:Cat,ar:string,en:string,size:[number,number,number],color:string,art?:boolean,frame?:string):Item=>({cat,ar,en,size,color,art,frame})
 export const catalog:Record<string,Item>={
  sofa:m('living','كنبة','Sofa',[210,90,85],'#6b8f8a'),armchair:m('living','فوتيه','Armchair',[90,85,85],'#a8765a'),
  coffee:m('living','ترابيزة قهوة','Coffee table',[110,60,45],'#8a6440'),tv:m('living','وحدة تلفزيون','TV unit',[180,45,50],'#54463a'),
@@ -48,4 +49,10 @@ chairDesk:m('office','كرسي مكتب','Desk chair',[48,44,42],'#7d6a55'),
 screen:m('office','شاشة كمبيوتر','Computer screen',[39,10,29],'#7d6a55'),
 laptop:m('office','لابتوب','Laptop',[35,25,3],'#7d6a55'),
 bookcaseClosed:m('office','مكتبة','Bookcase',[40,25,85],'#7d6a55'),
+artBig:m('decor','لوحة كبيرة','Large painting',[140,3,90],'#2f6f8f',true,'#8a6a45'),
+artWide:m('decor','لوحة عريضة','Wide painting',[180,3,70],'#b4643c',true,'#3a3226'),
+artSmall:m('decor','لوحة صغيرة','Small painting',[70,3,50],'#5f8f4e',true,'#8a6a45'),
+artTrio:m('decor','لوحات ثلاثية','Three paintings',[120,3,55],'#8fa3c4',true,'#3a3226'),
+mirrorWall:m('decor','مرآة','Wall mirror',[70,3,110],'#c8dbe4',true,'#8a6a45'),
+clockWall:m('decor','ساعة حائط','Wall clock',[40,3,40],'#e8e2d6',true,'#3a3226'),
 }

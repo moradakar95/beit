@@ -1,5 +1,8 @@
 import type {Furniture,Pt,Wall} from './model'
 import {dist,project} from './geometry'
+import {catalog} from './catalog'
+/** Wall-hung pieces (paintings, mirrors) sit inside the wall line by design. */
+export const isArt=(f:{model:string})=>!!catalog[f.model]?.art
 export function corners(x:number,y:number,w:number,d:number,deg:number):Pt[]{
  const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
  return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>({x:x+i*w/2*c-j*d/2*s,y:y+i*w/2*s+j*d/2*c}))}
@@ -11,7 +14,7 @@ export function overlap(p:Pt[],q:Pt[]){
 const rect=(f:Furniture)=>corners(f.x,f.y,f.w,f.d,f.rotation)
 const wallRect=(w:Wall)=>corners((w.a.x+w.b.x)/2,(w.a.y+w.b.y)/2,dist(w.a,w.b),w.thickness,Math.atan2(w.b.y-w.a.y,w.b.x-w.a.x)*180/Math.PI)
 export const collides=(f:Furniture,all:Furniture[],walls:Wall[])=>
- all.some(o=>o.id!==f.id&&overlap(rect(f),rect(o)))||walls.some(w=>overlap(rect(f),wallRect(w)))
+ all.some(o=>o.id!==f.id&&!(isArt(f)&&isArt(o))&&overlap(rect(f),rect(o)))||(!isArt(f)&&walls.some(w=>overlap(rect(f),wallRect(w))))
 /** Turn the back to a nearby wall and sit flush against it. */
 export function snapToWall<T extends Furniture>(f:T,walls:Wall[],tol=25):T{
  let best=f,bd=tol
