@@ -1,0 +1,21 @@
+name: apk
+on: {workflow_dispatch: {}}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - run: test -n "$KEYSTORE_BASE64" && test -n "$KEYSTORE_PASSWORD" || { echo "Add the two secrets first"; exit 1; }
+      - run: npm ci && npm test && npm run build && npx cap sync android
+      - run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/beit.jks"
+      - run: cd android && KEYSTORE_FILE="$RUNNER_TEMP/beit.jks" bash gradlew assembleRelease
+      - run: $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner verify android/app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-artifact@v4
+        with: {name: beit-apk, path: android/app/build/outputs/apk/release/app-release.apk}
