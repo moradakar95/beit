@@ -28,7 +28,7 @@ export default function View3D({shot,p,styles,walk,onRoom}:{p:Project;styles:(Ro
  return <div className="view" onPointerDown={e=>{look.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId)}}
    onPointerMove={e=>{const l=look.current;if(!start||!l||!e.isPrimary&&!stick.current)return;const i=input.current;i.yaw+=(e.clientX-l.x)*.006;i.pitch=Math.max(-1,Math.min(1,i.pitch+(e.clientY-l.y)*.004));look.current={x:e.clientX,y:e.clientY}}}
    onPointerUp={()=>look.current=null}>
-  <Canvas shadows dpr={[1,1.5]} frameloop={start?'always':'demand'} camera={start?{fov:70,near:.05}:{position:[cx+r*.12,r*2.4,cz+r*1.75],fov:45}}>
+  <Canvas shadows dpr={[1,1.5]} frameloop={start?'always':'demand'} camera={start?{fov:70,near:.1}:{position:[cx+r*.12,r*2.4,cz+r*1.75],fov:45}}>
   <Snap shot={shot}/>
   <color attach="background" args={['#dbe8f3']}/>
   <hemisphereLight args={['#ffffff','#8a7f72',1.3]}/><primitive object={sun} position={[cx,0,cz]}/>
@@ -46,8 +46,8 @@ export default function View3D({shot,p,styles,walk,onRoom}:{p:Project;styles:(Ro
   {p.furniture.map(f=>{const it=catalog[f.model]
    if(it?.art){const z=(f.z??120)/100,W=f.w/100,H=f.h/100
     return <group key={f.id} position={[f.x/100,0,f.y/100]} rotation-y={-f.rotation*Math.PI/180}>
-     <mesh position-y={z+H/2} castShadow receiveShadow><boxGeometry args={[W+.06,H+.06,.03]}/><meshStandardMaterial color={it.frame??'#8a6a45'}/></mesh>
-     <mesh position-y={z+H/2}><boxGeometry args={[W,H,.045]}/><meshStandardMaterial color={f.color??it.color} roughness={.65}/></mesh>
+     <mesh position-y={z+H/2} castShadow receiveShadow><boxGeometry args={[W+.07,H+.07,.02]}/><meshStandardMaterial color={it.frame??'#8a6a45'}/></mesh>
+     <mesh position={[0,z+H/2,.014]}><boxGeometry args={[W,H,.06]}/><meshStandardMaterial color={f.color??it.color} roughness={.65}/></mesh>
     </group>}
    return <group key={f.id} position={[f.x/100,0,f.y/100]} rotation-y={-f.rotation*Math.PI/180}>
    <Model kind={f.model} w={f.w} d={f.d} h={f.h} color={f.color}/>
