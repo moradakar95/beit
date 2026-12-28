@@ -13,3 +13,7 @@ Furniture models: Kenney Furniture Kit 2.0 (www.kenney.nl), CC0 1.0. See src/mod
 - @capacitor/android 6.2.0: MIT
 - @capacitor/filesystem 6.0.2: MIT
 - @capacitor/share 6.0.3: MIT
+
+## Furniture models added 2026-12-28
+
+34 extra furniture models from Kenney Furniture Kit 2.0 (kenney.nl), licence CC0 1.0 (public domain, free for personal and commercial use, credit optional). Files under src/models/*.glb added from that kit.
