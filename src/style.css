@@ -57,5 +57,10 @@ footer p{font-size:14px}
 .pcard{position:absolute;inset-inline:14px;bottom:14px;z-index:2;background:#fffdf9f2;border:1px solid #e4d6c1;border-radius:16px;padding:11px 16px;box-shadow:0 8px 24px #6d58431f}
 .pcard .ptitle{margin:0;font-size:17px;font-weight:700;color:#3b2f22;text-align:start}
 .pcard .psub{margin:3px 0 0;font-size:13px;color:#7d6a52;text-align:start}
-.pnav{position:absolute;bottom:92px;inset-inline:14px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}
+.pnav{position:absolute;top:46%;inset-inline:10px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}
 .pnav button{pointer-events:auto;width:42px;min-width:42px;height:42px;min-height:42px;border-radius:50%;background:#fffdf9e6;border:1px solid #e4d6c1;color:#4a3a28;padding:0;font-size:22px;line-height:1;flex:0 0 auto}
+.pdim{background:#fffdf9ee;border:1px solid #d8c7ae;border-radius:7px;padding:1px 7px;font-size:11px;color:#5b4a36;white-space:nowrap;box-shadow:0 2px 6px #6d58431a}
+.pnum{width:22px;height:22px;border-radius:50%;background:#17324d;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700;box-shadow:0 2px 6px #17324d44}
+.ptoggle{margin-inline-start:8px;min-height:26px;height:26px;padding:0 9px;font-size:11px;border-radius:13px;background:#fffdf9cc;border:1px solid #dccdb6;color:#5b4a36;flex:0 0 auto}
+.plegend{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:#5b4a36;max-height:52px;overflow:hidden;text-align:start}
+.plegend b{color:#b98a3c}
